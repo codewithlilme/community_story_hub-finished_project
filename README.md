@@ -4,7 +4,7 @@ A modular FastAPI backend for preserving and sharing stories from Kenyan communi
 
 ## Technology and structure
 
-- Python 3.11+
+- Python 3.14.4
 - FastAPI / Pydantic v2
 - MongoDB / PyMongo Async
 - JWT access and refresh tokens; Argon2id password hashes
