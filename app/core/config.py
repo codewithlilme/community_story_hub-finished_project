@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # Email
     email_backend: Literal["console", "smtp", "memory"] = "console"
-    email_verification_url: str = "http://localhost:3000/verify-email"
+    email_verification_url: str = "http://localhost:8000/verify-email"
     email_from: str = "no-reply@communitystoryhub.local"
     smtp_host: str = ""
     smtp_port: int = 587

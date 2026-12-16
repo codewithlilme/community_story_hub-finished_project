@@ -3,8 +3,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_client, ensure_indexes
@@ -78,5 +79,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health", tags=["Health"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    # The dependency-free browser client is served by the same origin as the API.
+    # Keep this catch-all mount last so API, health, and uploaded media routes win.
+    frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+    if frontend_dir.is_dir():
+        @app.get("/verify-email", include_in_schema=False)
+        async def verification_page():
+            return FileResponse(frontend_dir / "index.html")
+
+        app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
 
     return app

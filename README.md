@@ -1,6 +1,6 @@
-# Community Story Hub — Backend
+# Community Story Hub
 
-A modular FastAPI backend for preserving and sharing stories from Kenyan communities. It uses MongoDB via PyMongo's async API, Argon2id password hashing, revocable refresh sessions, and local image storage behind a small storage interface.
+A full-stack story archive for preserving and sharing stories from Kenyan communities. The FastAPI backend uses MongoDB via PyMongo's async API, Argon2id password hashing, revocable refresh sessions, and local image storage behind a small storage interface. A custom, dependency-free browser frontend is served by the same FastAPI application.
 
 ## Technology and structure
 
@@ -10,12 +10,13 @@ A modular FastAPI backend for preserving and sharing stories from Kenyan communi
 - JWT access and refresh tokens; Argon2id password hashes
 - Pillow image verification and re-encoding
 - Pytest with a fresh in-memory Mongo-compatible database per test
+- Semantic HTML, hand-authored CSS, and browser-native JavaScript (no frontend package manager or component library required)
 
-`app/core` contains configuration, database lifecycle, security and dependencies. `app/models` defines document shapes and indexes; `app/schemas` validates and serializes API data; `app/routers` defines HTTP endpoints; `app/services` contains business logic, email and storage adapters; and `app/data/tribes.py` contains owner-reviewed seed entries. `tests/` is isolated from any configured production database.
+`frontend/` contains the web interface. `app/core` contains configuration, database lifecycle, security and dependencies. `app/models` defines document shapes and indexes; `app/schemas` validates and serializes API data; `app/routers` defines HTTP endpoints; `app/services` contains business logic, email and storage adapters; and `app/data/tribes.py` contains owner-reviewed seed entries. `tests/` is isolated from any configured production database.
 
 ## Prerequisites and setup
 
-Install Python 3.11 or newer and run MongoDB locally or use a MongoDB connection string. From this directory:
+Install Python 3.11 or newer and run MongoDB locally or use a MongoDB connection string. No Node.js installation is needed. From this directory:
 
 ```bash
 python -m venv .venv
@@ -33,13 +34,21 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Set `MONGODB_URI` and `MONGODB_DB_NAME` for the instance/database to use. The app creates unique and TTL indexes when its lifespan starts. `EMAIL_BACKEND=console` prints verification links for development; production should use configured SMTP or a separately implemented provider. `REQUIRE_EMAIL_VERIFICATION=true` prevents login until verified. Do not commit `.env` or production secrets.
 
-## Run
+## Run the full application
 
 ```bash
-uvicorn app.main:create_app --factory --reload
+python -m uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8000
 ```
 
-Development OpenAPI docs are at `http://localhost:8000/docs`; ReDoc is at `/redoc`. These docs are disabled when `ENVIRONMENT=production`. `GET /health` provides a basic liveness response.
+Open `http://127.0.0.1:8000/` for the frontend. The API and local media are same-origin at `/api/v1` and `/media`. Development OpenAPI docs are at `http://127.0.0.1:8000/docs`; ReDoc is at `/redoc`. These docs are disabled when `ENVIRONMENT=production`. `GET /health` provides a basic liveness response.
+
+On Windows, the equivalent command when using the repository's existing virtual environment is:
+
+```powershell
+.\venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8000
+```
+
+The frontend is plain static HTML, CSS and JavaScript; there is no separate development server or production compilation step. FastAPI serves it at `/`, alongside the API. For production, set `ENVIRONMENT=production`, a strong `SECRET_KEY`, the SMTP settings, a production MongoDB URI, and durable image storage before deployment. Put the application behind HTTPS and a production ASGI server/reverse proxy.
 
 ## Tests
 
